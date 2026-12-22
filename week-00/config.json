@@ -1,0 +1,5 @@
+{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 1024,
+  "system_prompt": "You are a concise senior software engineer."
+}
