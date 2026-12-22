@@ -33,10 +33,39 @@
 ### Open questions
 -
 
-## Day 2 — Dec 22, 2026
-(files, JSON, API key, .env)
+## Day 2 — Dec 21, 2026 (done same day as Day 1)
 
-## Day 3 — Dec 23, 2026
+### What I built
+- `files_practice.py`: read JSON config, write/append/read text files with `pathlib`
+- Three functions: `load_config`, `count_words`, `save_settings`
+- Claude API key created; stored in `.env`; `check_key.py` confirms it loads without printing it
+- Installed `anthropic` and `python-dotenv` with `uv add`
+
+### Lessons learned
+1. **Catch an exception only where you can handle it.** My first `load_config` caught `FileNotFoundError` and returned a fake value; `count_words` returned `0` for a missing file. The caller can't tell "missing" from "empty". Helpers let the error go up; the top-level code decides what to do.
+2. **`{value}` is a set, not a dict.** `return {f"Handled: {exc}"}` returned a set while the function promised `dict`. A dict needs `key: value`.
+3. **OS environment variables override `.env`.** `load_dotenv()` doesn't replace a variable that already exists. An old 17-character `ANTHROPIC_API_KEY` set in Windows hid my real 106-character key. Fixed by removing it: `[Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", $null, "User")` and restarting terminals. Same idea as an environment variable silently overriding `appsettings.json`.
+4. **Type hints should match how a function is called.** Passing a `Path` to `path: str` runs but mypy flags it → `path: str | Path`.
+5. **Secrets order matters:** add `.env` to `.gitignore` *before* creating `.env`, then confirm with `git status`.
+
+### C# vs Python — what surprised me
+| C# | Python |
+|---|---|
+| `File.ReadAllText(p)` | `Path(p).read_text(encoding="utf-8")` |
+| `File.WriteAllText(p, s)` | `Path(p).write_text(s, encoding="utf-8")` |
+| `File.AppendAllText(p, s)` | `with Path(p).open("a", encoding="utf-8") as f: f.write(s)` |
+| `JsonSerializer.Deserialize` | `json.loads(text)` |
+| `JsonSerializer.Serialize(x, indented)` | `json.dumps(x, indent=2)` |
+| `dotnet add package X` | `uv add x` |
+| user secrets | `.env` + `python-dotenv` |
+
+### Mistakes / bugs and how I fixed them
+- Swallowed exceptions in helpers → removed the try/except, let errors go up
+- Returned a set instead of a dict → removed the fake return entirely
+- Key length 17 instead of ~106 → stale Windows environment variable, removed it
+- "learning pathlib" repeated in notes.txt → `"a"` mode appends on every run (use `"w"` to overwrite)
+
+## Day 3 — Dec 22, 2026
 (`ask` CLI)
 
 ## Hours: planned 12 / actual __
